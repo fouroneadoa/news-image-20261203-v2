@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v3 — REBUILD FROM SCRATCH on the mals620 news29 frame.
+"""news-image-20261203 v4 — RESTRUCTURE of v3 on the mals620 news29 frame.
 
-Thursday 3 December 2026. 49 stories, 11 regions, 35 fields.
+Thursday 3 December 2026. 30 stories, 6 regions, 35 fields.
+v4 lever (parent, live dev board 04/12): top entries all run ~29 stories
+with BIG scenes and LARGE type; v3's 49 stories made mid-card body ~40%
+smaller at 300px. v4 keeps the same 13 illustrated stories/scenes and
+the same 6 strip stats, but drops ALSO ON 36 -> 17 and enlarges every
+scene and all type (hero scene 90->117px, mid scene 40->50px, hero head
+22->25px, mid head 14->17px, strip numerals 28->31px).
 Stdlib only. Deterministic: identical bytes on every run, no network, no
 clock, no randomness. Reads MAKEFUN_OUTPUT_DIR first, falls back to OUT_DIR.
 
@@ -375,10 +381,32 @@ def scene_mall(x, y, w, h):
     for i in range(6):
         wx = bx + bw * (0.05 + i * 0.16)
         rect(wx, by + h * 0.16, bw * 0.1, h * 0.2, (70, 90, 120))
+    for i in range(6):
+        wx = bx + bw * (0.05 + i * 0.16)
+        rect(wx, by + h * 0.40, bw * 0.1, h * 0.12, (90, 110, 138))
     rect(bx + bw * 0.72, by + h * 0.12, bw * 0.24, h * 0.34, (52, 48, 46))
     fill_poly([(bx + bw * 0.72, by + h * 0.12), (bx + bw * 0.84, by - h * 0.02),
                (bx + bw * 0.96, by + h * 0.12)], (52, 48, 46))
     smoke(bx + bw * 0.84, by - h * 0.02, h * 0.16)
+    # fire: orange glow + yellow core + flame tongues at the breach
+    fx = bx + bw * 0.84
+    fy = by + h * 0.44
+    circle(fx, fy, h * 0.115, (232, 120, 30))
+    circle(fx, fy, h * 0.075, (244, 190, 60))
+    fill_poly([(fx - h * 0.045, fy + h * 0.06), (fx, fy - h * 0.08),
+               (fx + h * 0.045, fy + h * 0.06)], (250, 220, 90))
+    # red fire truck, left of the building
+    tx = x + w * 0.04
+    ty = y + h * 0.80
+    rect(tx, ty, w * 0.13, h * 0.10, (178, 28, 28))
+    rect(tx + w * 0.13, ty + h * 0.02, w * 0.05, h * 0.08, (200, 60, 60))
+    rect(tx + w * 0.14, ty + h * 0.03, w * 0.03, h * 0.04, (168, 205, 235))
+    circle(tx + w * 0.03, ty + h * 0.10, h * 0.025, (30, 30, 30))
+    circle(tx + w * 0.15, ty + h * 0.10, h * 0.025, (30, 30, 30))
+    # two people by the entrance
+    for px in (0.42, 0.47):
+        circle(bx + bw * px, y + h * 0.82, h * 0.025, (40, 44, 58))
+        rect(bx + bw * px - 2, y + h * 0.845, 4, h * 0.06, (40, 44, 58))
     rect(x, y + h * 0.92, w, h * 0.08, (96, 92, 84))
     rect(bx + bw * 0.05, y + h * 0.86, bw * 0.2, h * 0.06, (110, 106, 98))
     rect(bx + bw * 0.3, y + h * 0.88, bw * 0.14, h * 0.04, (120, 116, 108))
@@ -415,6 +443,11 @@ def scene_kim_map(x, y, w, h):
     fill_poly([(_nx(x, w, fx), _ny(y, h, fy)) for fx, fy in big],
               (150, 132, 88))
     fill_poly([(_nx(x, w, fx), _ny(y, h, fy)) for fx, fy in china], LAND)
+    # western mountains (Himalaya / Tian Shan)
+    mountain(_nx(x, w, 0.16), _ny(y, h, 0.44), w * 0.14, h * 0.20,
+             (120, 125, 135))
+    mountain(_nx(x, w, 0.28), _ny(y, h, 0.50), w * 0.12, h * 0.15,
+             (140, 144, 152))
     # Korea peninsula, east of Liaodong
     korea = [(0.845, 0.24), (0.875, 0.26), (0.865, 0.38), (0.835, 0.36)]
     fill_poly([(_nx(x, w, fx), _ny(y, h, fy)) for fx, fy in korea], LAND)
@@ -432,6 +465,10 @@ def scene_kim_map(x, y, w, h):
     circle(bj[0], bj[1], 5, NAVY)
     circle(bj[0], bj[1], 2.5, WHITE)
     circle(tj[0], tj[1], 4, NAVY)
+    # small red flag above the Beijing dot
+    line(bj[0] - 2, bj[1] - 16, bj[0] - 2, bj[1] - 4, 1.5, (60, 60, 60))
+    fill_poly([(bj[0] - 2, bj[1] - 16), (bj[0] + 8, bj[1] - 13),
+               (bj[0] - 2, bj[1] - 10)], RED)
     # armoured train on the Tianjin->border leg, clear of every label
     tx, ty = (tj[0] + kb[0]) / 2 + 2, (tj[1] + kb[1]) / 2 + 10
     rect(tx - 14, ty - 6, 28, 11, (40, 44, 58))
@@ -449,37 +486,46 @@ def scene_kim_map(x, y, w, h):
 
 
 def scene_elnino(x, y, w, h):
+    """v4: a full monthly bar chart (Jan..Nov, rising to the record
+    +2.05C) + the thermometer, the way the top entries draw this hero.
+    Bars sit on a ground line; sun + rain strokes up top."""
     scene_begin((x, y, x + w, y + h))
     sky(x, y, w, h)
-    sun(x + w * 0.78, y + h * 0.2, h * 0.13)
-    rect(x, y + h * 0.62, w, h * 0.38, SEA)
-    for i, yy in enumerate([0.68, 0.77, 0.86, 0.94]):
-        c = (70, 140, 190) if i % 2 == 0 else (36, 96, 150)
-        yb = _ny(y, h, yy)
-        pts = [(x, yb)]
-        for k in range(33):
-            fx = k / 32.0
-            pts.append((_nx(x, w, fx),
-                        yb + 4.5 * math.sin(2 * math.pi * (fx * 2.2 + i * 0.35))))
-        pts.append((x + w, yb))
-        pts.append((x + w, y + h))
-        pts.append((x, y + h))
-        fill_poly(pts, c)
-    for i in range(7):
-        rx = x + w * (0.55 + i * 0.06)
-        line(rx, y + h * 0.08, rx - 5, y + h * 0.24, 2, (120, 170, 210))
-    tx = x + w * 0.2
-    ty0, ty1 = y + h * 0.12, y + h * 0.86
+    sun(x + w * 0.78, y + h * 0.14, h * 0.10)
+    cloud(x + w * 0.12, y + h * 0.10, h * 0.12)
+    for i in range(5):
+        rx = x + w * (0.30 + i * 0.08)
+        line(rx, y + h * 0.06, rx - 5, y + h * 0.20, 2, (120, 170, 210))
+    # bar chart: 11 monthly bars, blue -> orange -> red, last = record
+    base = y + h * 0.86
+    vals = [0.42, 0.48, 0.55, 0.50, 0.58, 0.66, 0.72, 0.78, 0.84, 0.92, 1.0]
+    bw = w * 0.72 / 11.0
+    for i, v in enumerate(vals):
+        bx = x + w * 0.04 + i * bw
+        bh = h * 0.52 * v
+        if v < 0.6:
+            col = (70, 140, 190)
+        elif v < 0.85:
+            col = (220, 130, 40)
+        else:
+            col = (178, 28, 28)
+        rect(bx + 1, base - bh, bw - 2, bh, col)
+    rect(x + w * 0.02, base, w * 0.76, 2, (60, 60, 60))
+    draw_text(x + w * 0.04 + 10 * bw + bw / 2, base - h * 0.52 - 6,
+              "+2.05°C", "sans-bold", 13, RED, "c")
+    draw_text(x + w * 0.04 + 10 * bw + bw / 2, base + 11,
+              "NOV", "sans-bold", 9, NAVY, "c")
+    # thermometer, right side
+    tx = x + w * 0.88
+    ty0, ty1 = y + h * 0.10, y + h * 0.86
     rect(tx - 4, ty0, 8, ty1 - ty0, WHITE)
     rect(tx - 5, ty0 - 1, 10, 3, (90, 90, 90))
-    circle(tx, ty1, 13, WHITE)
-    circle(tx, ty1, 10, RED)
-    rect(tx - 2.5, ty0 + (ty1 - ty0) * 0.30, 5, (ty1 - ty0) * 0.70, RED)
+    circle(tx, ty1, 12, WHITE)
+    circle(tx, ty1, 9, RED)
+    rect(tx - 2.5, ty0 + (ty1 - ty0) * 0.28, 5, (ty1 - ty0) * 0.72, RED)
     for i in range(5):
         yy = ty0 + (ty1 - ty0) * i / 4.0
-        line(tx + 4, yy, tx + 11, yy, 1.5, (90, 90, 90))
-    draw_text(tx + 16, ty0 + 8, "+2.05°C", "sans-bold", 13, RED, "l")
-    draw_text(tx + 16, ty0 + 24, "NOV", "sans-bold", 10, NAVY, "l")
+        line(tx + 4, yy, tx + 10, yy, 1.5, (90, 90, 90))
     scene_end("elnino")
 
 
@@ -500,6 +546,19 @@ def scene_hormuz(x, y, w, h):
              (212, 164, 32) if i % 2 == 0 else (46, 125, 62))
     rect(hx + w * 0.55, hy - h * 0.2, w * 0.05, h * 0.2, (240, 240, 240))
     smoke(hx + w * 0.57, hy - h * 0.2, h * 0.12)
+    # second, smaller tanker at anchor on the right
+    sx = x + w * 0.68
+    sy = y + h * 0.72
+    fill_poly([(sx, sy), (sx + w * 0.24, sy), (sx + w * 0.21, sy + h * 0.12),
+               (sx + w * 0.03, sy + h * 0.12)], (90, 100, 110))
+    rect(sx + w * 0.04, sy - h * 0.08, w * 0.05, h * 0.08, (220, 225, 230))
+    # patrol boat + buoys
+    fill_poly([(x + w * 0.08, y + h * 0.78), (x + w * 0.20, y + h * 0.78),
+               (x + w * 0.17, y + h * 0.86), (x + w * 0.11, y + h * 0.86)],
+              (240, 240, 240))
+    rect(x + w * 0.13, y + h * 0.70, w * 0.03, h * 0.08, (40, 44, 58))
+    for bx in (0.42, 0.58):
+        circle(_nx(x, w, bx), _ny(y, h, 0.90), h * 0.03, (232, 120, 30))
     line(x + w * 0.1, y + h * 0.86, x + w * 0.9, y + h * 0.86, 2, (120, 170, 210))
     scene_end("hormuz")
 
@@ -511,6 +570,13 @@ def scene_nepal(x, y, w, h):
     mountain(x + w * 0.34, y + h * 0.14, w * 0.46, h * 0.78, (70, 90, 120))
     mountain(x + w * 0.66, y + h * 0.38, w * 0.34, h * 0.54, (110, 128, 155))
     rect(x, y + h * 0.9, w, h * 0.1, (70, 110, 70))
+    # relief tents at the foot of the slope + three walkers on the path
+    tent(x + w * 0.06, y + h * 0.72, w * 0.20, h * 0.18, (240, 238, 230))
+    tent(x + w * 0.72, y + h * 0.74, w * 0.20, h * 0.16, (228, 224, 210))
+    cross(x + w * 0.16, y + h * 0.80, h * 0.07)
+    for px in (0.44, 0.50, 0.56):
+        circle(_nx(x, w, px), _ny(y, h, 0.86), h * 0.03, (40, 44, 58))
+        rect(_nx(x, w, px) - 2, _ny(y, h, 0.885), 4, h * 0.06, (40, 44, 58))
     line(x + w * 0.08, y + h * 0.10, x + w * 0.92, y + h * 0.22, 1.5, (60, 60, 60))
     cols = [RED, AMBER, (46, 125, 62), (240, 240, 240), (46, 110, 168)]
     for i in range(5):
@@ -536,6 +602,15 @@ def scene_india(x, y, w, h):
                (bx + bw * 0.75, by + bh * 0.10)], (178, 164, 132))
     circle(bx + bw * 0.5, by - bh * 0.06, min(bw * 0.12, h * 0.16),
            (178, 164, 132))
+    # Indian tricolour on the dome + crowd at the base
+    line(bx + bw * 0.5, by - bh * 0.30, bx + bw * 0.5, by - bh * 0.16, 1.5,
+         (60, 60, 60))
+    rect(bx + bw * 0.5, by - bh * 0.30, bw * 0.16, bh * 0.045, (255, 153, 51))
+    rect(bx + bw * 0.5, by - bh * 0.255, bw * 0.16, bh * 0.045, WHITE)
+    rect(bx + bw * 0.5, by - bh * 0.21, bw * 0.16, bh * 0.045, (19, 136, 8))
+    for i in range(6):
+        circle(x + w * (0.08 + i * 0.07), y + h * 0.94, 2.5,
+               (40, 44, 58) if i % 2 else (120, 40, 36))
     cx = x + w * 0.62
     rect(cx, y + h * 0.60, w * 0.12, h * 0.30, NAVY2)
     rect(cx + w * 0.15, y + h * 0.79, w * 0.12, h * 0.11, RED2)
@@ -567,6 +642,15 @@ def scene_clipper(x, y, w, h):
                (sx + w * 0.03, sy + 9), (sx - w * 0.03, sy + 9)], (220, 225, 230))
     circle(sx, sy - 11, 4, AMBER)
     line(sx + w * 0.05, sy, sx + w * 0.16, sy + h * 0.12, 2, (240, 200, 80))
+    # Earth, bottom-left, + dotted trajectory to Jupiter
+    circle(x + w * 0.12, y + h * 0.86, h * 0.13, (46, 110, 168))
+    fill_poly([(x + w * 0.08, y + h * 0.82), (x + w * 0.16, y + h * 0.80),
+               (x + w * 0.15, y + h * 0.88), (x + w * 0.09, y + h * 0.90)],
+              (46, 125, 62))
+    for i in range(6):
+        t = i / 5.0
+        circle(sx + (jx - sx) * t * 0.7, sy + (jy - sy) * t * 0.7 - h * 0.05,
+               1.5, (240, 200, 80))
     scene_end("clipper")
 
 
@@ -579,6 +663,14 @@ def scene_gaza(x, y, w, h):
     tent(x + w * 0.36, y + h * 0.34, w * 0.32, h * 0.48, (228, 224, 210))
     tent(x + w * 0.68, y + h * 0.46, w * 0.28, h * 0.36, (240, 238, 230))
     cross(x + w * 0.52, y + h * 0.52, h * 0.11)
+    # aid truck + walkers in the foreground
+    rect(x + w * 0.10, y + h * 0.82, w * 0.22, h * 0.10, WHITE)
+    rect(x + w * 0.10, y + h * 0.82, w * 0.22, h * 0.03, RED)
+    circle(x + w * 0.14, y + h * 0.92, h * 0.025, (30, 30, 30))
+    circle(x + w * 0.28, y + h * 0.92, h * 0.025, (30, 30, 30))
+    for px in (0.62, 0.68):
+        circle(_nx(x, w, px), _ny(y, h, 0.86), h * 0.03, (40, 44, 58))
+        rect(_nx(x, w, px) - 2, _ny(y, h, 0.885), 4, h * 0.06, (40, 44, 58))
     for i in range(5):
         rx = x + w * (0.1 + i * 0.2)
         line(rx, y + h * 0.05, rx - 4, y + h * 0.2, 2, (120, 170, 210))
@@ -599,6 +691,14 @@ def scene_huang(x, y, w, h):
         rect(bx - w * 0.24 + i * w * 0.13, y + h * 0.6, w * 0.05, h * 0.3,
              (196, 182, 150))
     rect(x + w * 0.08, y + h * 0.78, w * 0.84, h * 0.14, (120, 80, 50))
+    # second desk row behind + microphones + nameplate on the front desk
+    rect(x + w * 0.14, y + h * 0.62, w * 0.72, h * 0.10, (140, 95, 60))
+    for mx in (0.22, 0.42, 0.62, 0.80):
+        line(_nx(x, w, mx), _ny(y, h, 0.62), _nx(x, w, mx),
+             _ny(y, h, 0.56), 1.5, (60, 60, 60))
+        circle(_nx(x, w, mx), _ny(y, h, 0.55), 2.5, (40, 40, 40))
+    rect(x + w * 0.42, y + h * 0.80, w * 0.16, h * 0.07, WHITE)
+    rect(x + w * 0.44, y + h * 0.815, w * 0.12, 2, NAVY2)
     circle(x + w * 0.5, y + h * 0.68, h * 0.07, (220, 190, 160))
     fill_poly([(x + w * 0.44, y + h * 0.78), (x + w * 0.56, y + h * 0.78),
                (x + w * 0.53, y + h * 0.72), (x + w * 0.47, y + h * 0.72)],
@@ -614,6 +714,9 @@ def scene_riyadh(x, y, w, h):
     fill_poly([(tx, y + h * 0.18), (tx + w * 0.08, y + h * 0.06),
                (tx + w * 0.16, y + h * 0.18)], (120, 130, 150))
     rect(tx + w * 0.05, y + h * 0.24, w * 0.06, h * 0.06, SKY)
+    rect(tx + w * 0.05, y + h * 0.36, w * 0.06, h * 0.06, SKY)
+    rect(tx + w * 0.05, y + h * 0.48, w * 0.06, h * 0.06, SKY)
+    rect(tx + w * 0.05, y + h * 0.60, w * 0.06, h * 0.06, SKY)
     for i, (fx, fw, fh) in enumerate([(0.08, 0.14, 0.55), (0.62, 0.12, 0.68),
                                      (0.78, 0.14, 0.45)]):
         rect(x + w * fx, y + h * (0.92 - fh), w * fw, h * fh, (150, 155, 165))
@@ -639,6 +742,12 @@ def scene_pope(x, y, w, h):
     for i in range(9):
         circle(x + w * (0.1 + i * 0.1), y + h * 0.95, 2.5,
                (40, 44, 58) if i % 2 else (120, 40, 36))
+    # second crowd row + votive candles at the foot of the church
+    for i in range(8):
+        circle(x + w * (0.14 + i * 0.1), y + h * 0.88, 2.2, (70, 70, 70))
+    for i in range(4):
+        rect(x + w * (0.30 + i * 0.1), y + h * 0.90, 3, h * 0.06,
+             (244, 200, 80))
     scene_end("pope")
 
 
@@ -654,6 +763,15 @@ def scene_court(x, y, w, h):
     rect(bx - w * 0.36, y + h * 0.76, w * 0.72, h * 0.05, (196, 182, 150))
     rect(bx - w * 0.42, y + h * 0.81, w * 0.84, h * 0.05, (178, 164, 132))
     rect(bx - w * 0.46, y + h * 0.86, w * 0.92, h * 0.06, (160, 146, 116))
+    # flag on the left + two figures on the steps
+    line(x + w * 0.06, y + h * 0.30, x + w * 0.06, y + h * 0.62, 1.5,
+         (60, 60, 60))
+    rect(x + w * 0.06, y + h * 0.30, w * 0.10, h * 0.05, (178, 28, 28))
+    rect(x + w * 0.06, y + h * 0.35, w * 0.10, h * 0.05, WHITE)
+    rect(x + w * 0.06, y + h * 0.40, w * 0.10, h * 0.05, (30, 80, 180))
+    for px in (0.30, 0.36):
+        circle(_nx(x, w, px), _ny(y, h, 0.80), h * 0.03, (40, 44, 58))
+        rect(_nx(x, w, px) - 2, _ny(y, h, 0.825), 4, h * 0.06, (40, 44, 58))
     gx, gy = x + w * 0.78, y + h * 0.56
     rect(gx - 12, gy - 3, 24, 7, (120, 80, 50))
     line(gx - 2, gy + 4, gx + 10, gy + 13, 3, (120, 80, 50))
@@ -671,6 +789,15 @@ def scene_berlin(x, y, w, h):
         rect(gx - w * 0.36 + i * w * 0.145, y + h * 0.40, w * 0.06, h * 0.48,
              (226, 216, 190))
     rect(gx - w * 0.44, y + h * 0.88, w * 0.88, h * 0.05, (196, 182, 150))
+    # trees flanking the gate + crowd at the base
+    for tx in (0.04, 0.96):
+        rect(_nx(x, w, tx) - 1.5, _ny(y, h, 0.72), 3, h * 0.20, (90, 60, 40))
+        circle(_nx(x, w, tx), _ny(y, h, 0.66), h * 0.09, (46, 125, 62))
+        circle(_nx(x, w, tx) - 4, _ny(y, h, 0.70), h * 0.06, (40, 110, 55))
+        circle(_nx(x, w, tx) + 4, _ny(y, h, 0.70), h * 0.06, (40, 110, 55))
+    for i in range(7):
+        circle(x + w * (0.30 + i * 0.07), y + h * 0.95, 2.5,
+               (40, 44, 58) if i % 2 else (120, 40, 36))
     circle(gx, y + h * 0.24, h * 0.05, (60, 60, 60))
     rect(gx - w * 0.06, y + h * 0.20, w * 0.12, h * 0.05, (60, 60, 60))
     line(x + w * 0.08, y + h * 0.55, x + w * 0.08, y + h * 0.88, 2, (90, 90, 90))
@@ -686,7 +813,7 @@ def scene_berlin(x, y, w, h):
 def draw_kyiv_chart(x, y, w, h):
     # Title is centred on the chart area AFTER the hero badge zone
     # (badge circle ends at x+19; a centred title would touch its "1").
-    draw_text(x + w * 0.56, y + 12, "DEAD AND WOUNDED IN KYIV", "sans-bold", 9,
+    draw_text(x + w * 0.56, y + 12, "DEAD AND WOUNDED IN KYIV", "sans-bold", 10,
               NAVY, "c")
     bars = [("24", "WED KILLED", 24, NAVY2), ("5", "THU KILLED", 5, RED2),
             ("36", "THU WOUNDED", 36, (206, 130, 30))]
@@ -697,7 +824,7 @@ def draw_kyiv_chart(x, y, w, h):
         bx = x + bw * i + bw * 0.22
         bh = maxh * v / 36.0
         rect(bx, base - bh, bw * 0.56, bh, col)
-        draw_text(bx + bw * 0.28, base - bh - 4, val, "sans-bold", 13, INK, "c")
+        draw_text(bx + bw * 0.28, base - bh - 4, val, "sans-bold", 14, INK, "c")
         draw_text(bx + bw * 0.28, base + 12, lab, "sans-bold", 7.5, GRAY, "c")
 
 # ---- world map (coarse lon/lat polygons, equirectangular) ----
@@ -862,56 +989,37 @@ MIDS = [
     dict(num=12, region="EAST ASIA", kicker="SEOUL | COURT", tag="OFFICIAL",
          stat="5-YEAR TERM UPHELD", stat_col=INK,
          head="Ex-first lady's term upheld",
-         body="Court finalises Kim Keon Hee's five-year term; her total is "
-              "nine years.",
+         body="Court upholds Kim Keon Hee's 5-year term; 9 in all.",
          src="Reuters · Korea JoongAng Daily", lon=127, lat=37.5, dx=0, dy=0,
          scene="court"),
     dict(num=13, region="EUROPE", kicker="BERLIN | GERMANY", tag="CONFIRMED",
          stat="ENVOY SUMMONED", stat_col=INK,
          head="Berlin summons Russia's envoy",
-         body="Berlin protests after its Kyiv embassy is damaged in "
-              "Wednesday's raid.",
+         body="Berlin protests its Kyiv embassy damaged in Wednesday's raid.",
          src="Reuters", lon=13.4, lat=52.5, dx=-9, dy=-6, scene="berlin"),
 ]
 
-# ALSO ON 14-49: (num, region, headline, source)
+# ALSO ON 14-30 (v4: 17 briefs, not 36 — the restructure keeps only the
+# most newsworthy, best-sourced ones; the rest simply leave the page):
+# (num, region, headline, source)
 BRIEFS = [
     (14, "MIDDLE EAST", "Eisenkot bid back on track", "Reuters"),
     (15, "EUROPE", "Rubio warns of wider war", "AP"),
     (16, "EUROPE", "Denmark-France nuclear pact", "Reuters"),
-    (17, "MIDDLE EAST", "Israel approves Gaza force plan", "Reuters"),
+    (17, "MIDDLE EAST", "Israel approves Gaza force", "Reuters"),
     (18, "GLOBAL", "Bitcoin falls 14% to $52,000", "CoinDesk"),
-    (19, "NORTH AMERICA", "Senate votes to release Epstein files", "AP"),
-    (20, "EUROPE", "EU weather losses pass $120B", "Dow Jones"),
+    (19, "NORTH AMERICA", "Senate to release Epstein files", "AP"),
+    (20, "EUROPE", "EU weather losses: $120B", "Dow Jones"),
     (21, "NORTH AMERICA", "Google launches Gemini 4 Live", "Google"),
-    (22, "NORTH AMERICA", "Bad Bunny tops Spotify Wrapped", "Spotify"),
-    (23, "NORTH AMERICA", "Trump calls to congratulate Schumer", "AP"),
+    (22, "NORTH AMERICA", "Bad Bunny tops Wrapped", "Spotify"),
+    (23, "NORTH AMERICA", "Trump congratulates Schumer", "AP"),
     (24, "NORTH AMERICA", "Canada drops export permits", "Reuters"),
     (25, "EUROPE", "UK probes AI pension attack", "Reuters"),
     (26, "NORTH AMERICA", "Perplexity catches AI hacker", "Perplexity"),
-    (27, "NORTH AMERICA", "RCMP raids N. Korea laptop farm", "RCMP"),
+    (27, "NORTH AMERICA", "RCMP raids N. Korea farm", "RCMP"),
     (28, "EAST ASIA", "China tests space weapon", "Reuters"),
     (29, "NORTH AMERICA", "Ford recalls 704,000 vehicles", "Ford"),
-    (30, "NORTH AMERICA", "John Wayne Airport loses its name", "AP"),
-    (31, "EUROPE", "Ukraine hits Taneco refinery", "Ukraine GS"),
-    (32, "MIDDLE EAST", "LNG carrier hit by gunfire", "Reuters"),
-    (33, "NORTH AMERICA", "US oil reserve at 270.5M bbl", "Al Jazeera"),
-    (34, "GLOBAL", "Trump: no more Iran deal sought", "IBC"),
-    (35, "MIDDLE EAST", "4 Syrian officers killed in Saudi", "AP"),
-    (36, "NORTH AMERICA", "Jobless claims hit 181,000", "Labor Dept"),
-    (37, "EUROPE", "EU tightens visas for Russians", "Reuters"),
-    (38, "EAST ASIA", "China unveils stealth fighter", "SCMP"),
-    (39, "EAST ASIA", "DeepSeek limits open models", "Reuters"),
-    (40, "LATIN AMERICA", "Gonzalez returns from exile", "LA Post"),
-    (41, "CARIBBEAN", "Salvadoran troops secure Haiti", "LA Post"),
-    (42, "EAST ASIA", "Japan rejects China sea claims", "SCMP"),
-    (43, "NORTH AMERICA", "Wall Street ends mixed", "LA Post"),
-    (44, "NORTH AMERICA", "California storm: 10.3 in of rain", "AP"),
-    (45, "OCEANIA", "Mackay quakes, M5.3", "ABC Australia"),
-    (46, "AFRICA", "Congo rebels near Kisangani", "Reuters"),
-    (47, "SE ASIA", "Cambodia seizes 3 ships", "US DOC"),
-    (48, "EUROPE", "Chess: Sindarov leads Gukesh 5-3", "FIDE"),
-    (49, "NORTH AMERICA", "Salesforce slides 9%", "Reuters"),
+    (30, "EUROPE", "Ukraine hits Taneco", "Ukraine GS"),
 ]
 
 NUMBERS = [
@@ -969,9 +1077,10 @@ SCENES = {"mall": scene_mall, "kim_map": scene_kim_map, "elnino": scene_elnino,
           "berlin": scene_berlin}
 
 def draw_hero_card(s, x, y, w, h):
-    """Template hero: scene on top (badge + tag chip overlapping it),
-    solid stat bar, kicker, serif-bold headline, body, WHY IT MATTERS,
-    source. Card 330x246."""
+    """Template hero, v4 enlarged: scene on top (badge + tag chip
+    overlapping it), solid stat bar, kicker, serif-bold headline, body,
+    WHY IT MATTERS, source. Card 330x282; scene 117px (was 90), headline
+    25px (was 22), body 14px (was 12)."""
     rect(x, y, w, h, CARD)
     rect(x, y, w, 1, BORDER)
     rect(x, y + h - 1, w, 1, BORDER)
@@ -979,7 +1088,7 @@ def draw_hero_card(s, x, y, w, h):
     rect(x + w - 1, y, 1, h, BORDER)
     cx = x + 12
     # scene (top), badge + tag chip overlapping it
-    sh = 90
+    sh = 117
     if s["scene"] == "mall_chart":
         cw = int((w - 24) * 0.54)
         draw_kyiv_chart(cx, y + 6, cw, sh)
@@ -992,43 +1101,47 @@ def draw_hero_card(s, x, y, w, h):
     rect(x + w - 12 - tw_tag - 10, y + 12, tw_tag + 10, 15, TAG_COLOR[s["tag"]])
     draw_text(x + w - 12 - 5, y + 24, s["tag"], "sans-bold", 10, WHITE, "r")
     # solid stat bar
-    rect(cx, y + 100, w - 24, 16, s["stat_bg"])
-    draw_text(cx + (w - 24) / 2, y + 112, s["stat"], "sans-bold", 10.5, WHITE, "c")
+    rect(cx, y + 127, w - 24, 19, s["stat_bg"])
+    draw_text(cx + (w - 24) / 2, y + 141, s["stat"], "sans-bold", 12, WHITE, "c")
+    assert text_w(s["stat"], "sans-bold", 12) <= w - 24, "hero %d stat too wide" % s["num"]
     # kicker
-    draw_text(cx, y + 130, s["kicker"], "sans-bold", 10.5, NAVY, "l")
+    draw_text(cx, y + 158, s["kicker"], "sans-bold", 12, NAVY, "l")
     # headline, serif bold, max 2 lines
-    yy = y + 130
-    lines = wrap(s["head"], "serif-bold", 22, w - 24)
+    yy = y + 158
+    lines = wrap(s["head"], "serif-bold", 25, w - 24)
     assert len(lines) <= 2, "hero %d head wraps %d" % (s["num"], len(lines))
     for ln in lines:
-        yy += 24
-        draw_text(cx, yy, ln, "serif-bold", 22, INK, "l")
-    # body, sans, max 2 lines — first line needs a full gap after the
-    # 22px headline (headline descenders vs body caps)
-    for k, ln in enumerate(wrap(s["body"], "sans", 12, w - 24)[:2]):
-        yy += 18 if k == 0 else 14
-        draw_text(cx, yy, ln, "sans", 12, (48, 48, 48), "l")
+        yy += 27
+        draw_text(cx, yy, ln, "serif-bold", 25, INK, "l")
+    # body, sans, max 2 lines
+    blines = wrap(s["body"], "sans", 14, w - 24)
+    assert len(blines) <= 2, "hero %d body wraps %d" % (s["num"], len(blines))
+    for ln in blines:
+        yy += 17
+        draw_text(cx, yy, ln, "sans", 14, (48, 48, 48), "l")
     # WHY IT MATTERS (one line, asserted to fit)
     yy += 16
-    w1 = draw_text(cx, yy, "WHY IT MATTERS ", "sans-bold", 11, INK, "l")
-    draw_text(cx + w1, yy, s["why"], "sans", 11, (48, 48, 48), "l")
-    assert w1 + text_w(s["why"], "sans", 11) <= w - 24, "hero %d WHY too wide" % s["num"]
+    w1 = draw_text(cx, yy, "WHY IT MATTERS ", "sans-bold", 12, INK, "l")
+    draw_text(cx + w1, yy, s["why"], "sans", 12, (48, 48, 48), "l")
+    assert w1 + text_w(s["why"], "sans", 12) <= w - 24, "hero %d WHY too wide" % s["num"]
     # source
-    yy += 16
-    draw_text(cx, yy, s["src"], "sans", 9.5, GRAY, "l")
+    yy += 15
+    draw_text(cx, yy, s["src"], "sans", 10, GRAY, "l")
     assert yy + 4 <= y + h, "hero %d overflows: %d > %d" % (s["num"], yy + 4, y + h)
 
 
 def draw_mid_card(s, x, y, w, h):
-    """Template mid: small scene on top (badge + tag chip), bold stat
-    line, kicker, serif-bold headline, body, source. Card 196x152."""
+    """Template mid, v4 enlarged: small scene on top (badge + tag chip),
+    bold stat line, kicker, serif-bold headline, body, source.
+    Card 196x166; scene 50px (was 40), headline 17px (was 14),
+    body 11px (was 10)."""
     rect(x, y, w, h, CARD)
     rect(x, y, w, 1, BORDER)
     rect(x, y + h - 1, w, 1, BORDER)
     rect(x, y, 1, h, BORDER)
     rect(x + w - 1, y, 1, h, BORDER)
     cx = x + 8
-    sh = 40
+    sh = 50
     SCENES[s["scene"]](cx, y + 6, w - 16, sh)
     circle(cx + 7, y + 15, 7, RED)
     draw_text(cx + 7, y + 18, str(s["num"]), "sans-bold", 9, WHITE, "c")
@@ -1036,24 +1149,26 @@ def draw_mid_card(s, x, y, w, h):
     rect(x + w - 8 - tw_tag - 8, y + 9, tw_tag + 8, 12, TAG_COLOR[s["tag"]])
     draw_text(x + w - 8 - 4, y + 18.5, s["tag"], "sans-bold", 8.5, WHITE, "r")
     # bold stat line under the scene
-    draw_text(cx, y + 60, s["stat"], "sans-bold", 10, s["stat_col"], "l")
-    assert text_w(s["stat"], "sans-bold", 10) <= w - 16, "mid %d stat too wide" % s["num"]
+    draw_text(cx, y + 70, s["stat"], "sans-bold", 11.5, s["stat_col"], "l")
+    assert text_w(s["stat"], "sans-bold", 11.5) <= w - 16, "mid %d stat too wide" % s["num"]
     # kicker
-    draw_text(cx, y + 74, s["kicker"], "sans-bold", 9, NAVY, "l")
+    draw_text(cx, y + 84, s["kicker"], "sans-bold", 10.5, NAVY, "l")
     # headline, serif bold, max 2 lines
-    yy = y + 74
-    lines = wrap(s["head"], "serif-bold", 14, w - 16)
+    yy = y + 84
+    lines = wrap(s["head"], "serif-bold", 17, w - 16)
     assert len(lines) <= 2, "mid %d head wraps %d" % (s["num"], len(lines))
     for ln in lines:
-        yy += 16
-        draw_text(cx, yy, ln, "serif-bold", 14, INK, "l")
-    # body, sans, max 2 lines
-    for ln in wrap(s["body"], "sans", 10, w - 16)[:2]:
-        yy += 12.5
-        draw_text(cx, yy, ln, "sans", 10, (48, 48, 48), "l")
+        yy += 18.5
+        draw_text(cx, yy, ln, "serif-bold", 17, INK, "l")
+    # body, sans, max 2 lines (v4 trims keep every body at 2 lines)
+    blines = wrap(s["body"], "sans", 11, w - 16)
+    assert len(blines) <= 2, "mid %d body wraps %d" % (s["num"], len(blines))
+    for ln in blines:
+        yy += 13
+        draw_text(cx, yy, ln, "sans", 11, (48, 48, 48), "l")
     # source
-    yy += 14
-    draw_text(cx, yy, s["src"], "sans", 8.5, GRAY, "l")
+    yy += 13
+    draw_text(cx, yy, s["src"], "sans", 10, GRAY, "l")
     assert yy + 4 <= y + h, "mid %d overflows: %d > %d" % (s["num"], yy + 4, y + h)
 
 
@@ -1063,7 +1178,7 @@ def build_page():
     rect(0, 0, W, 24, NAVY)
     draw_text(14, 17, "THE WORLD IN ONE DAY", "sans-bold", 13, WHITE, "l")
     draw_text(W - 14, 17,
-              "49 STORIES · 11 REGIONS · 35 FIELDS · ALL FROM THURSDAY 3 DECEMBER 2026",
+              "30 STORIES · 6 REGIONS · 35 FIELDS · ALL FROM THURSDAY 3 DECEMBER 2026",
               "sans", 12, WHITE, "r")
     # masthead: huge bold serif title, auto-fit to span the page
     title = "Thursday 3 December 2026"
@@ -1078,68 +1193,74 @@ def build_page():
               "November passes 2°C for the first time",
               "serif-bold", 17, RED, "l")
     rect(14, 112, W - 28, 2, RED)
-    # numbers band: navy, 52px. GOLD sans-bold numerals (visibly not
+    # numbers band: navy, 56px. GOLD sans-bold numerals (visibly not
     # white — the old cream-on-navy was a placebo), REAL gap to captions:
     # numeral baseline 150, caption caps start ~159.5 -> ~9.5px of air.
-    rect(10, 116, W - 20, 54, NAVY)
+    # v4: numerals 31px (was 28); captions stay 9px (at 9.5px the Nepal
+    # caption, 157px, would break the colw-16 assert).
+    rect(10, 114, W - 20, 56, NAVY)
     colw = (W - 20) / 6.0
     for i, (num, lab) in enumerate(NUMBERS):
         cx = 10 + colw * i + colw / 2
         if i:
-            rect(10 + colw * i - 1, 122, 1, 40, (32, 52, 104))
+            rect(10 + colw * i - 1, 120, 1, 42, (32, 52, 104))
         if num == "550 TO 850":
-            w1 = text_w("550", "sans-bold", 28)
-            w2 = text_w("TO", "sans-bold", 15, spacing=1.0)
-            w3 = text_w("850", "sans-bold", 28)
+            w1 = text_w("550", "sans-bold", 31)
+            w2 = text_w("TO", "sans-bold", 16, spacing=1.0)
+            w3 = text_w("850", "sans-bold", 31)
             gap = 10
             x = cx - (w1 + w2 + w3 + 2 * gap) / 2
-            draw_text(x, 149, "550", "sans-bold", 28, GOLD, "l")
-            # "TO" at 15px: the O's curved outline rounds lopsided at the
-            # natural fractional offset (O strokes 2/4px, top 1px vs bottom
-            # 2px — reads blurry next to the crisp 28px digits). A -0.15px
-            # x / -0.1px y nudge lands the vertices on the clean side:
-            # O strokes 3/3px, top/bottom 2/2px, T stem 3px (measured with
-            # the real filler). "550"/"850" untouched.
-            draw_text(x + w1 + gap - 0.15, 149 - 0.1, "TO", "sans-bold", 15,
+            draw_text(x, 150, "550", "sans-bold", 31, GOLD, "l")
+            # "TO" at 16px: same L-FONT-02 rounding trap as at 15px —
+            # keep the -0.15px x / -0.1px y nudge so the O strokes land
+            # even. "550"/"850" untouched.
+            draw_text(x + w1 + gap - 0.15, 150 - 0.1, "TO", "sans-bold", 16,
                       GOLD, "l", spacing=1.0)
-            draw_text(x + w1 + gap + w2 + gap, 149, "850", "sans-bold",
-                      28, GOLD, "l")
+            draw_text(x + w1 + gap + w2 + gap, 150, "850", "sans-bold",
+                      31, GOLD, "l")
         else:
-            draw_text(cx, 149, num, "sans-bold", 28, GOLD, "c")
+            draw_text(cx, 150, num, "sans-bold", 31, GOLD, "c")
         # caption must sit inside its cell with >=8px air to the dividers
         # (2026-12-04: "JOBLESS CLAIMS, LOWEST SINCE 1969" at 172px
         # overflowed its 167px cell and collided with the next caption,
         # reading "1969MISSING").
         assert text_w(lab, "sans", 9) <= colw - 16, \
             "strip caption %d too wide: %r" % (i, lab)
-        draw_text(cx, 163, lab, "sans", 9, CAPLT, "c")
-    # region line, abbreviated names like the template, big enough to read
+        draw_text(cx, 164, lab, "sans", 9, CAPLT, "c")
+    # region line, abbreviated names like the template. v4 has 6 regions
+    # with stories (the other 5 are 0 and are dropped from the line).
     counts = region_counts()
-    assert sum(counts.values()) == 49, counts
-    chips = "  |  ".join("%s %d" % (REGION_ABBR[r], counts[r]) for r in REGION_ORDER)
-    chips += "  =  49"
-    draw_text(W / 2, 186, chips, "sans-bold", 12, NAVY, "c")
+    assert sum(counts.values()) == 30, counts
+    chips = "  |  ".join("%s %d" % (REGION_ABBR[r], counts[r])
+                         for r in REGION_ORDER if counts[r])
+    chips += "  =  30"
+    draw_text(W / 2, 186, chips, "sans-bold", 13, NAVY, "c")
     # timeline: ONE line like the template ("THU IN UTC" bold, events
     # mixed case — all-caps at 11px reads crushed). Asserted to fit.
-    assert text_w(TIMELINE_1, "sans", 11) <= 996, "timeline too wide"
+    # v4: 12px (was 11).
+    assert text_w(TIMELINE_1, "sans", 12) <= 996, "timeline too wide"
     x = 14
-    x += draw_text(x, 202, "THU IN UTC  ", "sans-bold", 11, INK, "l")
-    draw_text(x, 202, TIMELINE_1[len("THU IN UTC  "):], "sans", 11, INK, "l")
-    # heroes: 3 across, 330x246
+    x += draw_text(x, 202, "THU IN UTC  ", "sans-bold", 12, INK, "l")
+    draw_text(x, 202, TIMELINE_1[len("THU IN UTC  "):], "sans", 12, INK, "l")
+    # heroes: 3 across, 330x282 (v4, was 246)
     hx = [10, 348, 686]
     for s, x in zip(HEROES, hx):
-        draw_hero_card(s, x, 216, 330, 246)
-    # mids: two rows of five, 196x152
+        draw_hero_card(s, x, 212, 330, 282)
+    # mids: two rows of five, 196x166 (v4, was 152)
     mx = [10, 214, 418, 622, 826]
     for s, x in zip(MIDS[:5], mx):
-        draw_mid_card(s, x, 470, 196, 152)
+        draw_mid_card(s, x, 502, 196, 166)
     for s, x in zip(MIDS[5:], mx):
-        draw_mid_card(s, x, 630, 196, 152)
+        draw_mid_card(s, x, 676, 196, 166)
     # ---- bottom: map + ALSO ON (mals620 beauty: bigger map, coloured
     # pins + legend chips, navy ALSO ON bar, bold red numbers) ----
-    draw_text(14, 804, "WHERE IT HAPPENED", "sans-bold", 12, NAVY, "l")
-    draw_text(370, 804, "PINS 1-13", "sans-bold", 10, RED, "r")
-    draw_world_map(10, 810, 360, 110)
+    # v4: ALSO ON has 17 items in 3 cols x 6 rows (was 36 in 12 rows),
+    # heads 11px bold (was 10); map 360x88 (was 110); legend 5 cols x
+    # 3 rows (was 3 cols x 5 rows) so the bottom fits under the taller
+    # hero/mid rows.
+    draw_text(14, 852, "WHERE IT HAPPENED", "sans-bold", 12, NAVY, "l")
+    draw_text(370, 852, "PINS 1-13", "sans-bold", 10, RED, "r")
+    draw_world_map(10, 858, 360, 88)
     # Europe/Mideast pins are fanned with leader lines so every disc is
     # individually readable (Gaza vs West Bank anchors are <1px apart;
     # Kyiv vs Berlin <20px). All pairwise pin centres >= 21px apart.
@@ -1149,41 +1270,41 @@ def build_page():
                    13: (-20, -18)}
     for s in HEROES + MIDS:
         ox, oy = PIN_OFFSETS.get(s["num"], (s["dx"], s["dy"]))
-        draw_pin(10, 810, 360, 110, s["num"], s["lon"], s["lat"], ox, oy)
+        draw_pin(10, 858, 360, 88, s["num"], s["lon"], s["lat"], ox, oy)
     pin_names = [(1, "Kyiv"), (2, "Beijing"), (3, "Pacific"), (4, "Hormuz"),
                  (5, "Kathmandu"), (6, "New Delhi"), (7, "Atlantic"),
                  (8, "Gaza"), (9, "Washington"), (10, "Riyadh"),
                  (11, "West Bank"), (12, "Seoul"), (13, "Berlin")]
     for i, (n, name) in enumerate(pin_names):
-        col = 14 + (i // 5) * 126
-        row = i % 5
-        y = 932 + row * 11
+        col = 14 + (i // 3) * 72
+        row = i % 3
+        y = 958 + row * 11
         rect(col, y - 7, 8, 8, PIN_COLOR[n])
-        draw_text(col + 12, y, "%d" % n, "sans-bold", 10, INK, "l")
-        draw_text(col + 12 + text_w("%d " % n, "sans-bold", 10), y, name,
-                  "sans", 10, INK, "l")
+        draw_text(col + 12, y, "%d" % n, "sans-bold", 9.5, INK, "l")
+        draw_text(col + 12 + text_w("%d " % n, "sans-bold", 9.5), y, name,
+                  "sans", 9.5, INK, "l")
     # ALSO ON: navy header bar, bold red numbers, bold heads
-    rect(372, 794, 642, 17, NAVY)
-    draw_text(378, 806, "ALSO ON - 36 MORE, EACH WITH ITS SOURCE",
+    rect(372, 842, 642, 17, NAVY)
+    draw_text(378, 854, "ALSO ON - 17 MORE, EACH WITH ITS SOURCE",
               "sans-bold", 11, WHITE, "l")
     colx = [372, 586, 800]
     for k, (num, region, head, src) in enumerate(BRIEFS):
-        col = k // 12
-        row = k % 12
+        col = k // 6
+        row = k % 6
         x = colx[col]
-        base = 818 + row * 14.5
+        base = 872 + row * 18
         draw_text(x, base, str(num), "sans-bold", 11, RED, "l")
-        whead = draw_text(x + 16, base, head, "sans-bold", 10, INK, "l")
+        whead = draw_text(x + 16, base, head, "sans-bold", 11, INK, "l")
         draw_text(x + 16 + whead + 4, base, src, "sans", 9, GRAY, "l")
         assert 16 + whead + 4 + text_w(src, "sans", 9) <= 214, \
             "brief %d too wide" % num
     # DATE CHECK in a red-bordered strip at the very bottom, like the
     # template. "DATE CHECK:" bold red, body regular. 2 lines max.
     # Light pink tint inside the border so the box pops.
-    rect(10, 982, W - 20, 28, (255, 243, 243))
+    rect(10, 984, W - 20, 26, (255, 243, 243))
     rect(10, 1008, W - 20, 2, RED)
-    rect(10, 982, 2, 28, RED)
-    rect(W - 12, 982, 2, 28, RED)
+    rect(10, 984, 2, 26, RED)
+    rect(W - 12, 984, 2, 26, RED)
     prefix = "DATE CHECK: "
     pw = text_w(prefix, "sans-bold", 11)
     body_lines = wrap(DATE_CHECK, "sans", 11, W - 28 - pw)
@@ -1198,7 +1319,7 @@ def build_page():
     draw_text(14, 994, prefix, "sans-bold", 11, RED, "l")
     draw_text(14 + pw, 994, first, "sans", 11, INK, "l")
     if tail_lines:
-        draw_text(14, 1007, tail_lines[0], "sans", 11, INK, "l")
+        draw_text(14, 1006, tail_lines[0], "sans", 11, INK, "l")
     # footer legend, with tag-colour chips (same colours as the card tags)
     fx = 14
     _foot = (("OFFICIAL", TAG_COLOR["OFFICIAL"], " authority's own word  |  "),
